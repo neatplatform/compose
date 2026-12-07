@@ -1,41 +1,19 @@
-SHELL := /bin/bash
+include ../common.mk
 
 
 # -------------------------------------------------- CONTAINER --------------------------------------------------
 
-.PHONY: up
-up:
+up: alertmanager-config
+clean: clean-files
+
+.PHONY: alertmanager-config
+alertmanager-config:
 	@envsubst < alertmanager/config.yaml.tmpl > alertmanager/config.yaml
-	@podman compose -f compose.yaml up -d
 
-.PHONY: list
-list:
-	@podman compose -f compose.yaml ps --format "table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Names}}"
-
-.PHONY: down
-down:
-	@podman compose -f compose.yaml down
-
-.PHONY: clean
-clean:
-	@podman volume ls -q --filter "label=io.podman.compose.project=observability" | xargs podman volume rm -f
+.PHONY: clean-files
+clean-files:
 	@rm -rf ./logs
 	@rm -f alertmanager/config.yaml
-
-.PHONY: logs
-logs:
-	@containers=$$(podman compose -f compose.yaml ps --format "{{.Names}}"); \
-	 printf "🐳 Containers:\n\n"; \
-	 PS3=$$'\n👉 Select a container by number: '; \
-	 select container in $$containers; do \
-	   if [ -n "$$container" ]; then \
-	     echo; \
-	     podman container logs --follow $$container; \
-	     break; \
-	   else \
-	     printf "❌ Invalid selection. Try again.\n"; \
-	   fi; \
-	 done
 
 # -------------------------------------------------- API --------------------------------------------------
 
