@@ -50,7 +50,7 @@ services:
   #   https://hub.docker.com/_/mysql
   #
   mysql:
-    image: mysql:9.7.4
+    image: mysql:26.10.0
     container_name: mysql
     hostname: mysql
     restart: unless-stopped
@@ -71,7 +71,7 @@ services:
   #   https://hub.docker.com/_/postgres
   #
   postgres:
-    image: postgres:18.7
+    image: postgres:19.0
     container_name: postgres
     hostname: postgres
     restart: unless-stopped
