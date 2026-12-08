@@ -19,6 +19,14 @@ podman machine set --rootful
 podman machine start
 ```
 
+## Stacks
+
+| Stack | Description |
+|-------|-------------|
+| [Database](./database) | Common database systems |
+| [Observability](./observability) | Observability stack |
+| [Queue](./queue) | Messaging and queuing systems |
+
 ## Resources
 
   - **Compose**
