@@ -42,14 +42,14 @@ make arangodb-cli
 
 | **Category** | **Service** | **Host Port** | **Container Port** | **Credentials** | **Web App** |
 |----|----|----|----|----|----|
-| Key-Value | Redis | `6379` | `6379` | `redis`/`coffee` | |
-| SQL | MySQL | `3306` | `3306` | `root`/`coffee` | |
-| | | `33060` | `33060` (X protocol) | | |
-| SQL | PostgreSQL | `5432` | `5432` | `postgres`/`coffee` | |
-| SQL | CockroachDB | `26257` | `26257` | `cockroach`/`coffee` | |
+| Key-Value | **Redis** | `6379` | `6379` | `redis`/`coffee` | |
+| SQL | **MySQL** | `3306` | `3306` | `root`/`coffee` | |
+| | | `33060` | `33060` | | |
+| SQL | **PostgreSQL** | `5432` | `5432` | `postgres`/`coffee` | |
+| SQL | **CockroachDB** | `26257` | `26257` | `cockroach`/`coffee` | |
 | | | `28080` | `8080` | `cockroach`/`coffee` | https://localhost:28080 |
-| NoSQL | MongoDB | `27017` | `27017` | `mongo`/`coffee` | |
-| NoSQL | ArangoDB | `8529` | `8529` | `root`/`coffee` | http://localhost:8529 |
+| NoSQL | **MongoDB** | `27017` | `27017` | `mongo`/`coffee` | |
+| NoSQL | **ArangoDB** | `8529` | `8529` | `root`/`coffee` | http://localhost:8529 |
 
 Inside the `database` network, services are reachable by their service names (`redis:6379`, `postgres:5432`, etc.).
 

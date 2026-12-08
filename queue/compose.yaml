@@ -1,0 +1,85 @@
+## https://docs.docker.com/reference/compose-file/
+##
+
+name: queue
+
+# https://docs.docker.com/reference/compose-file/networks
+networks:
+  queue:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.22.0.0/24
+
+volumes:
+  nats_data:     {}
+  rabbitmq_data: {}
+  kafka_data:    {}
+
+services:
+
+  # NATS – cloud-native open-source messaging system
+  #
+  #   https://github.com/nats-io/nats-server
+  #   https://hub.docker.com/_/nats
+  #
+  nats:
+    image: nats:2.15.3
+    container_name: nats
+    hostname: nats
+    restart: unless-stopped
+    networks:
+      - queue
+    ports:
+      - "4222:4222"  # NATS client protocol
+      - "8222:8222"  # HTTP monitoring
+    volumes:
+      - nats_data:/data
+      - ./nats/nats.conf:/etc/nats/nats.conf:ro
+    command:
+      - --config
+      - /etc/nats/nats.conf
+
+  # RabbitMQ – open-source message broker
+  #
+  #   https://github.com/rabbitmq/rabbitmq-server
+  #   https://hub.docker.com/_/rabbitmq
+  #
+  rabbitmq:
+    image: rabbitmq:4.4.1-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    networks:
+      - queue
+    ports:
+      - "5672:5672"    # AMQP protocol
+      - "15672:15672"  # HTTP API & Management UI
+    volumes:
+      # RabbitMQ stores data under its node name (hostname).
+      # See https://hub.docker.com/_/rabbitmq#running-the-daemon
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-local.conf:ro
+
+  # Kafka – open-source distributed event streaming platform
+  #
+  #   https://github.com/apache/kafka
+  #   https://hub.docker.com/r/apache/kafka
+  #   https://github.com/apache/kafka/blob/trunk/docker/examples/README.md
+  #
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: kafka
+    hostname: kafka
+    restart: unless-stopped
+    networks:
+      - queue
+    ports:
+      - "9092:9092"  # Kafka protocol
+    environment:
+      - CLUSTER_ID=5L6g3nShT-eMCtK--X86sw  # KRaft cluster ID, used to format storage on first start
+      - KAFKA_HEAP_OPTS=-Xms512m -Xmx512m  # Kafka's JVM heap size, fixed at 512 MB
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+      - ./kafka:/mnt/shared/config:ro
