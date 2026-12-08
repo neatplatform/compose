@@ -1,0 +1,173 @@
+## https://docs.docker.com/reference/compose-file/
+##
+
+name: database
+
+# https://docs.docker.com/reference/compose-file/networks
+networks:
+  database:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.21.0.0/24
+
+volumes:
+  redis_data:      {}
+  mysql_data:      {}
+  postgres_data:   {}
+  cockroach_data:  {}
+  cockroach_certs: {}
+  mongo_data:      {}
+  arangodb_data:   {}
+
+services:
+
+  # Redis – in-memory key-value data store
+  #
+  #   https://github.com/redis/redis
+  #   https://hub.docker.com/_/redis
+  #
+  redis:
+    image: redis:8.12.1
+    container_name: redis
+    hostname: redis
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "6379:6379"  # RESP protocol
+    volumes:
+      - redis_data:/data
+      - ./redis/redis.conf:/etc/redis/redis.conf:ro
+    command:
+      - redis-server
+      - /etc/redis/redis.conf
+
+  # MySQL – open-source relational database
+  #
+  #   https://github.com/mysql/mysql-server
+  #   https://hub.docker.com/_/mysql
+  #
+  mysql:
+    image: mysql:9.7.4
+    container_name: mysql
+    hostname: mysql
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "3306:3306"    # MySQL protocol
+      - "33060:33060"  # MySQL X protocol
+    environment:
+      - MYSQL_ROOT_PASSWORD=coffee
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/mysql.cnf:/etc/mysql/conf.d/mysql.cnf:ro
+
+  # PostgreSQL – open-source object-relational database
+  #
+  #   https://github.com/postgres/postgres
+  #   https://hub.docker.com/_/postgres
+  #
+  postgres:
+    image: postgres:18.7
+    container_name: postgres
+    hostname: postgres
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "5432:5432"  # PostgreSQL protocol
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=coffee
+    volumes:
+      - postgres_data:/var/lib/postgresql  # PostgreSQL 18+ images store data in /var/lib/postgresql/<major>/docker
+      - ./postgres/postgresql.conf:/etc/postgresql/postgresql.conf:ro
+    command:
+      # https://www.postgresql.org/docs/current/app-postgres.html
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+
+  # CockroachDB – distributed SQL database (single node)
+  #
+  #   https://github.com/cockroachdb/cockroach
+  #   https://hub.docker.com/r/cockroachdb/cockroach
+  #   https://www.cockroachlabs.com/docs/stable/start-a-local-cluster-in-docker-mac
+  #
+  cockroach:
+    image: cockroachdb/cockroach:v26.4.2
+    container_name: cockroach
+    hostname: cockroach
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "26257:26257"  # PostgreSQL protocol
+      - "28080:8080"   # HTTP API & DB Console (HTTPS)
+    environment:
+      # On first start, the entrypoint creates client certificates for "root" and this user in /cockroach/certs.
+      # The cockroach CLI inside the container logs in without a password.
+      # The password is for clients outside the container.
+      # Once the user exists, changing these variables has no effect.
+      - COCKROACH_USER=cockroachNe
+      - COCKROACH_PASSWORD=coffee
+    volumes:
+      - cockroach_data:/cockroach/cockroach-data
+      - cockroach_certs:/cockroach/certs
+    command:
+      # https://www.cockroachlabs.com/docs/stable/cockroach-start-single-node
+      - start-single-node
+      - --advertise-addr=cockroach:26257
+      - --accept-sql-without-tls  # Allow password authentication without TLS
+      - --cache=64MiB
+      - --max-sql-memory=128MiB
+
+  # MongoDB – document database
+  #
+  #   https://github.com/mongodb/mongo
+  #   https://hub.docker.com/_/mongo
+  #
+  mongo:
+    image: mongo:9.0.8
+    container_name: mongo
+    hostname: mongo
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "27017:27017"  # MongoDB wire protocol
+    environment:
+      # On first start, the entrypoint runs a temporary mongod to create the root user.
+      - MONGO_INITDB_ROOT_USERNAME=mongo
+      - MONGO_INITDB_ROOT_PASSWORD=coffee
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo/mongod.conf:/etc/mongo/mongod.conf:ro
+    command:
+      # https://www.mongodb.com/docs/manual/reference/program/mongod
+      - mongod
+      - --config
+      - /etc/mongo/mongod.conf
+
+  # ArangoDB – multi-model database (document, graph, key-value)
+  #
+  #   https://github.com/arangodb/arangodb
+  #   https://hub.docker.com/_/arangodb
+  #
+  arangodb:
+    image: arangodb:3.12.14
+    container_name: arangodb
+    hostname: arangodb
+    restart: unless-stopped
+    networks:
+      - database
+    ports:
+      - "8529:8529"  # HTTP API & Web UI
+    environment:
+      - ARANGO_ROOT_PASSWORD=coffee
+    volumes:
+      - arangodb_data:/var/lib/arangodb3
+      - ./arangodb/arangod.conf:/etc/arangodb3/arangod.conf:ro

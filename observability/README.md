@@ -1,6 +1,6 @@
 # observability
 
-The `compose.yml` file starts a local observability stack by provisioning and configuring observability services as containers.
+The `compose.yaml` file starts a local observability stack by provisioning and configuring observability services as containers.
 
 Use it to quickly connect an application and verify its telemetry pipeline end to end, including logs, metrics, and traces.
 This is especially useful for local development, integration testing, and troubleshooting instrumentation before deploying to higher environments.
@@ -13,8 +13,9 @@ You can create a new Slack app from a manifest by following the instructions [he
 ```bash
 export SLACK_APP_AUTH_TOKEN="..."
 
-make up    # Start the observability stack
-make down  # Stop the observability stack
+make up     # Start the observability stack
+make down   # Stop the observability stack
+make clean  # Delete all data volumes
 
 make list  # Show all running containers
 make logs  # Show a container logs

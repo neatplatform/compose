@@ -1,0 +1,36 @@
+## https://dev.mysql.com/doc/refman/en/option-files.html
+## https://dev.mysql.com/doc/refman/en/server-system-variables.html
+##
+## The image's /etc/my.cnf includes every *.cnf file in /etc/mysql/conf.d/ after its own settings.
+## This file only needs to contain overrides.
+## MySQL skips option files that any user can write to, so keep this file's permissions at 644.
+##
+
+[mysqld]
+
+# Network
+bind-address = *
+port = 3306
+mysqlx-bind-address = *
+mysqlx-port = 33060
+max_connections = 100
+
+# Character Set
+character-set-server = utf8mb4
+collation-server = utf8mb4_0900_ai_ci
+
+# InnoDB (the default storage engine)
+innodb_buffer_pool_size = 128M
+innodb_log_buffer_size = 16M
+
+# Use UTC as the default time zone
+default-time-zone = '+00:00'
+
+# Log queries taking longer than two seconds
+slow_query_log = 1
+slow_query_log_file = /var/lib/mysql/slow.log
+long_query_time     = 2
+
+[client]
+
+default-character-set = utf8mb4
