@@ -5,8 +5,8 @@
 SHELL         := /bin/bash
 
 COMPOSE_FILE    ?= compose.yaml
-COMPOSE_PROJECT ?= $(shell sed -n 's/^name:[[:space:]]*//p' $(COMPOSE_FILE))
 COMPOSE         := podman compose -f $(COMPOSE_FILE)
+COMPOSE_PROJECT ?= $(shell sed -n 's/^name:[[:space:]]*//p' $(COMPOSE_FILE))
 
 # Optional list of services to run.
 svc ?=
