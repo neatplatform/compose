@@ -1,7 +1,8 @@
 ## Common rules for managing a Compose stack with Podman.
 ##
 
-SHELL := /bin/bash
+.DEFAULT_GOAL := help
+SHELL         := /bin/bash
 
 COMPOSE_FILE    ?= compose.yaml
 COMPOSE_PROJECT ?= $(shell sed -n 's/^name:[[:space:]]*//p' $(COMPOSE_FILE))
@@ -11,26 +12,26 @@ COMPOSE         := podman compose -f $(COMPOSE_FILE)
 svc ?=
 
 
-# -------------------------------------------------- CONTAINER --------------------------------------------------
+#### Containers
 
 .PHONY: up
-up:
+up: ## Start the stack (or only the services in svc=...)
 	@$(COMPOSE) up -d $(svc)
 
 .PHONY: down
-down:
+down: ## Stop and remove the stack (or only the services in svc=...)
 	@$(COMPOSE) down $(svc)
 
 .PHONY: list
-list:
+list: ## List the stack's containers
 	@$(COMPOSE) ps --format "table {{.ID}}\t{{.Image}}\t{{.Status}}\t{{.Names}}"
 
 .PHONY: clean
-clean:
+clean: ## Remove the stack's volumes
 	@podman volume ls -q --filter "label=io.podman.compose.project=$(COMPOSE_PROJECT)" | xargs podman volume rm -f
 
 .PHONY: logs
-logs:
+logs: ## Pick a container and follow its logs
 	@containers=$$($(COMPOSE) ps --format "{{.Names}}"); \
 	 printf "🐳 Containers:\n\n"; \
 	 PS3=$$'\n👉 Select a container by number: '; \
@@ -43,3 +44,13 @@ logs:
 	     printf "❌ Invalid selection. Try again.\n"; \
 	   fi; \
 	 done
+
+
+#### Help
+
+.PHONY: help
+help: ## Show this help
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^####/ { printf "\n\033[1m%s\033[0m\n\n", substr($$0, 6) } \
+		/^[a-zA-Z_-]+:.*## / { printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@echo
