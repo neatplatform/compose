@@ -37,7 +37,7 @@ groups:
               type: reduce
               reducer: last
               settings:
-                  mode: dropNN
+                mode: dropNN
               expression: MetricRR
 
           # Log presence check from Loki

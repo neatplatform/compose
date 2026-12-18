@@ -72,6 +72,9 @@ build with `make build` (or an image with `make image`) inside each directory.
     - Check for host port conflicts across all stacks before adding one.
   - **Volumes**
     - Declare named volumes at the top of `compose.yaml` as `<service>_data: {}`.
+    - If a non-root image writes to a volume whose mount path does not exist in the image, set `user: "0:0"`.
+      Docker creates that volume owned by root, so the service cannot write to it in CI.
+      Podman gives it to the image user, so it works locally.
   - **Make Targets**
     - Document user-facing targets with a `## description` comment
       and group them under `#### Section` headings so `make help` picks them up.
