@@ -4,8 +4,8 @@ app_name := $(shell basename "$$PWD")
 build:
 	@ go build -o $(app_name)
 
-.PHONY: docker
-docker:
+.PHONY: image
+image:
 	@ podman image build --tag $(app_name):latest .
 
 .PHONY: clean

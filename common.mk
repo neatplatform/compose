@@ -52,5 +52,5 @@ logs: ## Pick a container and follow its logs
 help: ## Show this help
 	@awk 'BEGIN { FS = ":.*## " } \
 		/^####/ { printf "\n\033[1m%s\033[0m\n\n", substr($$0, 6) } \
-		/^[a-zA-Z_-]+:.*## / { printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+		/^[a-zA-Z0-9._-]+:.*## / { printf "  \033[36m%-24s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 	@echo

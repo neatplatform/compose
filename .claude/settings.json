@@ -8,6 +8,7 @@
     }
   },
   "enabledPlugins": {
-    "dev@neatplatform-skills": true
+    "dev@neatplatform-skills": true,
+    "go@neatplatform-skills": true
   }
 }
