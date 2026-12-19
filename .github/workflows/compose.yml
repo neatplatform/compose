@@ -1,0 +1,83 @@
+name: Compose
+on:
+  pull_request:
+    branches:
+      - main  # Pre-merge validation
+  merge_group:
+    branches:
+      - main  # Merge queue validation
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Detect which compose stacks changed.
+  check-paths:
+    runs-on: ubuntu-latest
+    outputs:
+      database-changed:      ${{ steps.database.outputs.changed }}
+      observability-changed: ${{ steps.observability.outputs.changed }}
+      queue-changed:         ${{ steps.queue.outputs.changed }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+      - name: Check database
+        id: database
+        uses: neatplatform/actions/check-paths@main
+        with:
+          paths: |
+            ./database/**
+      - name: Check observability
+        id: observability
+        uses: neatplatform/actions/check-paths@main
+        with:
+          paths: |
+            ./observability/**
+      - name: Check queue
+        id: queue
+        uses: neatplatform/actions/check-paths@main
+        with:
+          paths: |
+            ./queue/**
+
+  database:
+    name: database
+    needs: check-paths
+    if: needs.check-paths.outputs.database-changed == 'true'
+    uses: neatplatform/actions/.github/workflows/reusable-compose.yml@main
+    permissions:
+      contents: read
+    with:
+      path: ./database
+      startup_duration: 4m
+      uptime_duration: 2m
+  observability:
+    name: observability
+    needs: check-paths
+    if: needs.check-paths.outputs.observability-changed == 'true'
+    uses: neatplatform/actions/.github/workflows/reusable-compose.yml@main
+    permissions:
+      contents: read
+    with:
+      path: ./observability
+      startup_duration: 4m
+      uptime_duration: 2m
+      env:
+        SLACK_APP_AUTH_TOKEN=dummy
+      pre_hook: |
+        make alertmanager-config
+  queue:
+    name: queue
+    needs: check-paths
+    if: needs.check-paths.outputs.queue-changed == 'true'
+    uses: neatplatform/actions/.github/workflows/reusable-compose.yml@main
+    permissions:
+      contents: read
+    with:
+      path: ./queue
+      startup_duration: 4m
+      uptime_duration: 2m
