@@ -108,6 +108,7 @@ services:
     container_name: opentelemetry-collector
     hostname: opentelemetry-collector
     restart: unless-stopped
+    user: "0:0"  # Docker creates new named volumes root-owned (Podman chowns them to the image user)
     networks:
       - observability
     extra_hosts:
@@ -173,6 +174,7 @@ services:
     container_name: loki
     hostname: loki
     restart: unless-stopped
+    user: "0:0"  # Docker creates new named volumes root-owned (Podman chowns them to the image user)
     networks:
       - observability
     ports:
@@ -217,6 +219,7 @@ services:
     container_name: tempo
     hostname: tempo
     restart: unless-stopped
+    user: "0:0"  # Docker creates new named volumes root-owned (Podman chowns them to the image user)
     networks:
       - observability
     ports:
@@ -262,6 +265,7 @@ services:
     container_name: alertmanager
     hostname: alertmanager
     restart: unless-stopped
+    user: "0:0"  # Docker creates new named volumes root-owned (Podman chowns them to the image user)
     networks:
       - observability
     ports:
@@ -345,6 +349,7 @@ services:
     container_name: grafana
     hostname: grafana
     restart: unless-stopped
+    user: "0:0"  # Docker creates new named volumes root-owned (Podman chowns them to the image user)
     depends_on:
       - loki
       - mimir

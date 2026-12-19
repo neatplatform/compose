@@ -1,3 +1,6 @@
 # Log files
 logs/
 *.log
+
+# Generated files
+alertmanager/config.yaml
