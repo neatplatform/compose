@@ -8,6 +8,9 @@ COMPOSE_FILE    ?= compose.yaml
 COMPOSE         := podman compose -f $(COMPOSE_FILE)
 COMPOSE_PROJECT ?= $(shell sed -n 's/^name:[[:space:]]*//p' $(COMPOSE_FILE))
 
+# Silence podman's "external compose provider" warning.
+export PODMAN_COMPOSE_WARNING_LOGS ?= false
+
 # Optional list of services to run.
 svc ?=
 
