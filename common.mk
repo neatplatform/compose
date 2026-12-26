@@ -4,8 +4,10 @@
 .DEFAULT_GOAL := help
 SHELL         := /bin/bash
 
+CONTAINER_TOOL ?= podman
+
 COMPOSE_FILE    ?= compose.yaml
-COMPOSE         := podman compose -f $(COMPOSE_FILE)
+COMPOSE         := $(CONTAINER_TOOL) compose -f $(COMPOSE_FILE)
 COMPOSE_PROJECT ?= $(shell sed -n 's/^name:[[:space:]]*//p' $(COMPOSE_FILE))
 
 # Silence podman's "external compose provider" warning.
@@ -31,7 +33,7 @@ list: ## List the stack's containers
 
 .PHONY: clean
 clean: ## Remove the stack's volumes
-	@podman volume ls -q --filter "label=io.podman.compose.project=$(COMPOSE_PROJECT)" | xargs podman volume rm -f
+	@$(CONTAINER_TOOL) volume ls -q --filter "label=io.podman.compose.project=$(COMPOSE_PROJECT)" | xargs $(CONTAINER_TOOL) volume rm -f
 
 .PHONY: logs
 logs: ## Pick a container and follow its logs
@@ -41,7 +43,7 @@ logs: ## Pick a container and follow its logs
 	 select container in $$containers; do \
 	   if [ -n "$$container" ]; then \
 	     echo; \
-	     podman container logs --follow $$container; \
+	     $(CONTAINER_TOOL) container logs --follow $$container; \
 	     break; \
 	   else \
 	     printf "❌ Invalid selection. Try again.\n"; \
