@@ -81,3 +81,34 @@ jobs:
       path: ./queue
       startup_duration: 4m
       uptime_duration: 2m
+
+  # Status gates: mark these as the required checks in branch protection.
+  # Each always runs and reports a single check, whether its stack job ran or was skipped.
+  # A gate fails if check-paths or its stack job failed or was cancelled; otherwise it passes.
+  database-status:
+    name: database status
+    needs: [ check-paths, database ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Result
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+  observability-status:
+    name: observability status
+    needs: [ check-paths, observability ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Result
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+  queue-status:
+    name: queue status
+    needs: [ check-paths, queue ]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Result
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
