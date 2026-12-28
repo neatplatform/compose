@@ -52,7 +52,7 @@ services:
   #   https://github.com/google/cadvisor/pkgs/container/cadvisor
   #
   cadvisor:
-    image: ghcr.io/google/cadvisor:0.61.1
+    image: ghcr.io/google/cadvisor:0.62.0
     container_name: cadvisor
     hostname: cadvisor
     restart: unless-stopped
@@ -73,7 +73,7 @@ services:
   #   https://docs.fluentbit.io/manual/installation/downloads/docker
   #
   fluent-bit:
-    image: cr.fluentbit.io/fluent/fluent-bit:5.2.1
+    image: cr.fluentbit.io/fluent/fluent-bit:5.2.2
     container_name: fluent-bit
     hostname: fluent-bit
     restart: unless-stopped
@@ -104,7 +104,7 @@ services:
   #   https://hub.docker.com/r/otel/opentelemetry-collector-contrib
   #
   opentelemetry-collector:
-    image: otel/opentelemetry-collector-contrib:0.166.0
+    image: otel/opentelemetry-collector-contrib:0.167.0
     container_name: opentelemetry-collector
     hostname: opentelemetry-collector
     restart: unless-stopped
@@ -136,7 +136,7 @@ services:
   #   https://hub.docker.com/r/grafana/alloy
   #
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     container_name: alloy
     hostname: alloy
     restart: unless-stopped
@@ -215,7 +215,7 @@ services:
   #   https://hub.docker.com/r/grafana/tempo
   #
   tempo:
-    image: grafana/tempo:3.1.1
+    image: grafana/tempo:3.1.2
     container_name: tempo
     hostname: tempo
     restart: unless-stopped
@@ -286,7 +286,7 @@ services:
   #   https://hub.docker.com/r/axllent/mailpit
   #
   mailpit:
-    image: axllent/mailpit:v1.34.1
+    image: axllent/mailpit:v1.35.1
     container_name: mailpit
     hostname: mailpit
     restart: unless-stopped
@@ -324,7 +324,7 @@ services:
   #   https://hub.docker.com/r/grafana/grafana-image-renderer
   #
   renderer:
-    image: grafana/grafana-image-renderer:v5.12.13
+    image: grafana/grafana-image-renderer:v5.12.15
     container_name: renderer
     hostname: renderer
     restart: unless-stopped
@@ -345,7 +345,7 @@ services:
   #   https://hub.docker.com/r/grafana/grafana
   #
   grafana:
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     container_name: grafana
     hostname: grafana
     restart: unless-stopped
